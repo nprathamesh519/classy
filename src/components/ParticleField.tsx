@@ -5,8 +5,17 @@ interface ParticleFieldProps {
   className?: string;
 }
 
+interface Particle {
+  id: number;
+  left: number;
+  size: number;
+  delay: number;
+  duration: number;
+  opacity: number;
+}
+
 export function ParticleField({ count = 40, className = "" }: ParticleFieldProps) {
-  const [particles, setParticles] = useState<any[]>([]);
+  const [particles, setParticles] = useState<Particle[]>([]);
 
   useEffect(() => {
     setParticles(

@@ -1,317 +1,240 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { useState } from "react";
-import { Flame, Plus } from "lucide-react";
-import kebab from "@/assets/kebab.asset.json";
-import manchurian from "@/assets/manchurian.asset.json";
-import cheeseBhel from "@/assets/cheese-bhel.asset.json";
-import signatureImg from "@/assets/signature-dish.jpg";
-import coffeeImg from "@/assets/coffee.jpg";
+import { useState, useMemo } from "react";
+import { Flame, Search, Utensils, Sparkles, Clock, Check } from "lucide-react";
 import { ParticleField } from "@/components/ParticleField";
 import { SectionHeading } from "@/components/SectionHeading";
 import { PageTransition } from "@/components/PageTransition";
+import { FULL_MENU, MenuItem } from "@/data/fullMenu";
+import signatureImg from "@/assets/signature-dish.jpg";
+import kebab from "@/assets/kebab.asset.json";
+import manchurian from "@/assets/manchurian.asset.json";
+import cheeseBhel from "@/assets/cheese-bhel.asset.json";
+import coffeeImg from "@/assets/coffee.jpg";
 
 export const Route = createFileRoute("/menu")({
   head: () => ({
     meta: [
-      { title: "The Menu — Classy Castle Restaurant & Café" },
+      { title: "Full Pure-Veg Menu — Classy Castle Restaurant & Café" },
       {
         name: "description",
         content:
-          "Explore the Classy Castle menu — pizza, chinese, south indian, punjabi, mocktails, café and desserts, all pure veg.",
+          "Explore the complete Classy Castle menu — South Indian, Pav Bhaji, Punjabi Curries, Chinese, Thalis, Chaat, Pizzas, Mocktails, and Desserts. 100% Pure Veg.",
       },
-      { property: "og:title", content: "The Menu — Classy Castle" },
-      { property: "og:description", content: "A cinematic pure-veg menu across seven kitchens." },
+      { property: "og:title", content: "Full Pure-Veg Menu — Classy Castle" },
+      {
+        property: "og:description",
+        content: "Complete 250+ pure veg dishes menu across all categories.",
+      },
     ],
   }),
   component: MenuPage,
 });
 
-type Dish = {
-  name: string;
-  price: string;
-  desc: string;
-  cal: string;
-  chef?: string;
-  rating: number;
-  ingredients: string[];
-  img: string;
-  hot?: boolean;
-};
+const CATEGORIES = Object.keys(FULL_MENU);
 
-const menu: Record<string, Dish[]> = {
-  Pizza: [
-    {
-      name: "Cheese Volcano",
-      price: "₹549",
-      desc: "Three-cheese lava, basil oil, gold leaf.",
-      cal: "820 kcal",
-      rating: 4.9,
-      ingredients: ["Mozzarella", "Parmesan", "Basil"],
-      img: signatureImg,
-      hot: true,
-      chef: "Chef Aarav",
-    },
-    {
-      name: "Truffle Margherita",
-      price: "₹489",
-      desc: "San marzano, buffalo mozzarella, black truffle.",
-      cal: "690 kcal",
-      rating: 4.8,
-      ingredients: ["Truffle", "Buffalo Mozz", "Tomato"],
-      img: signatureImg,
-    },
-    {
-      name: "Paneer Tikka Pie",
-      price: "₹459",
-      desc: "Charred paneer, tandoori sauce, coriander.",
-      cal: "740 kcal",
-      rating: 4.7,
-      ingredients: ["Paneer", "Onion", "Bell Pepper"],
-      img: signatureImg,
-    },
-  ],
-  Chinese: [
-    {
-      name: "Cheese Burst Manchurian",
-      price: "₹329",
-      desc: "Molten mozzarella heart in a schezwan glaze.",
-      cal: "560 kcal",
-      rating: 4.9,
-      ingredients: ["Mozzarella", "Schezwan", "Scallion"],
-      img: manchurian.url,
-      hot: true,
-      chef: "Chef Mei",
-    },
-    {
-      name: "Hakka Noodles Royale",
-      price: "₹289",
-      desc: "Wok-tossed with garden vegetables and truffle oil.",
-      cal: "480 kcal",
-      rating: 4.6,
-      ingredients: ["Noodles", "Cabbage", "Truffle Oil"],
-      img: manchurian.url,
-    },
-    {
-      name: "Sesame Chilli Lotus",
-      price: "₹349",
-      desc: "Crisp lotus stem, honey sesame, chilli.",
-      cal: "410 kcal",
-      rating: 4.7,
-      ingredients: ["Lotus", "Sesame", "Honey"],
-      img: manchurian.url,
-    },
-  ],
-  "South Indian": [
-    {
-      name: "Royal Ghee Roast",
-      price: "₹259",
-      desc: "Paper-thin crepe with 12-hour fermented batter.",
-      cal: "520 kcal",
-      rating: 4.8,
-      ingredients: ["Rice", "Ghee", "Coconut chutney"],
-      img: cheeseBhel.url,
-      chef: "Chef Raghu",
-    },
-    {
-      name: "Podi Idli Royale",
-      price: "₹229",
-      desc: "Steamed mini idlis in gunpowder ghee.",
-      cal: "380 kcal",
-      rating: 4.7,
-      ingredients: ["Idli", "Podi", "Ghee"],
-      img: cheeseBhel.url,
-    },
-  ],
-  Punjabi: [
-    {
-      name: "Cheese Bhel Royale",
-      price: "₹299",
-      desc: "Mumbai bhel elevated with mozzarella snow.",
-      cal: "460 kcal",
-      rating: 4.8,
-      ingredients: ["Puffed rice", "Mozzarella", "Chutneys"],
-      img: cheeseBhel.url,
-    },
-    {
-      name: "Hara Bhara Kebab",
-      price: "₹289",
-      desc: "Spinach, peas, cashew — pan-seared golden.",
-      cal: "340 kcal",
-      rating: 4.9,
-      ingredients: ["Spinach", "Cashew", "Peas"],
-      img: kebab.url,
-      hot: true,
-    },
-    {
-      name: "Dal Makhani Royal",
-      price: "₹319",
-      desc: "Slow-cooked 18 hours, tempered with cream & butter.",
-      cal: "510 kcal",
-      rating: 4.9,
-      ingredients: ["Black lentils", "Cream", "Butter"],
-      img: kebab.url,
-    },
-  ],
-  Mocktails: [
-    {
-      name: "Rose Gold Fizz",
-      price: "₹199",
-      desc: "Rose syrup, elderflower, sparkling water, gold dust.",
-      cal: "180 kcal",
-      rating: 4.8,
-      ingredients: ["Rose", "Elderflower", "Gold"],
-      img: coffeeImg,
-    },
-    {
-      name: "Kashmiri Kesari Cooler",
-      price: "₹219",
-      desc: "Saffron, cardamom, chilled almond milk.",
-      cal: "160 kcal",
-      rating: 4.7,
-      ingredients: ["Saffron", "Almond", "Cardamom"],
-      img: coffeeImg,
-    },
-  ],
-  Coffee: [
-    {
-      name: "Saffron Latte",
-      price: "₹249",
-      desc: "Espresso, steamed milk, kashmiri saffron threads.",
-      cal: "220 kcal",
-      rating: 4.9,
-      ingredients: ["Espresso", "Saffron", "Milk"],
-      img: coffeeImg,
-      chef: "Barista Kiran",
-    },
-    {
-      name: "Rose Cardamom Cappuccino",
-      price: "₹229",
-      desc: "Warm spice, floral rose, velvety foam.",
-      cal: "210 kcal",
-      rating: 4.8,
-      ingredients: ["Rose", "Cardamom", "Espresso"],
-      img: coffeeImg,
-    },
-  ],
-  Desserts: [
-    {
-      name: "Molten Gulab Jamun",
-      price: "₹189",
-      desc: "Warm gulab jamun with chocolate lava heart.",
-      cal: "420 kcal",
-      rating: 4.9,
-      ingredients: ["Khoya", "Chocolate", "Rose syrup"],
-      img: coffeeImg,
-      hot: true,
-    },
-    {
-      name: "Rasmalai Tres Leches",
-      price: "₹229",
-      desc: "Three-milk cake soaked in cardamom rasmalai.",
-      cal: "480 kcal",
-      rating: 4.8,
-      ingredients: ["Rasmalai", "Milk", "Pistachio"],
-      img: coffeeImg,
-    },
-  ],
+const IMAGE_MAP: Record<string, string> = {
+  "Snacks & Breakfast": cheeseBhel.url,
+  "South Indian & Dosa": cheeseBhel.url,
+  "Pav Bhaji & Sandwiches": kebab.url,
+  "Pizza & Sizzlers": signatureImg,
+  "Starters & Soups": manchurian.url,
+  "Chinese & Noodles": manchurian.url,
+  "Punjabi & Main Course": kebab.url,
+  "Rice, Biryani & Breads": kebab.url,
+  "Thali & Combos": signatureImg,
+  "Chaat, Coffee & Beverages": coffeeImg,
+  "Mocktails, Juices & Desserts": coffeeImg,
 };
-
-const categories = Object.keys(menu);
 
 function MenuPage() {
-  const [active, setActive] = useState(categories[0]);
+  const [activeCategory, setActiveCategory] = useState(CATEGORIES[0]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
+
+  const filteredDishes = useMemo(() => {
+    if (!searchQuery.trim()) {
+      return FULL_MENU[activeCategory] || [];
+    }
+    const query = searchQuery.toLowerCase();
+    const allDishes: MenuItem[] = [];
+    Object.values(FULL_MENU).forEach((dishList) => {
+      dishList.forEach((dish) => {
+        if (
+          dish.name.toLowerCase().includes(query) ||
+          dish.category.toLowerCase().includes(query) ||
+          (dish.desc && dish.desc.toLowerCase().includes(query)) ||
+          (dish.tag && dish.tag.toLowerCase().includes(query))
+        ) {
+          allDishes.push(dish);
+        }
+      });
+    });
+    return allDishes;
+  }, [activeCategory, searchQuery]);
+
+  const toggleItem = (name: string) => {
+    setAddedItems((prev) => ({ ...prev, [name]: !prev[name] }));
+  };
+
   return (
     <PageTransition>
       <main className="relative min-h-screen pb-40 pt-32">
         <ParticleField count={30} />
         <div className="mx-auto max-w-7xl px-6">
           <SectionHeading
-            eyebrow="Seven Kitchens · One House"
-            title="The Menu"
-            subtitle="Every plate is pure veg. Every plate is composed. Choose your kingdom."
+            eyebrow="100% Pure Veg Treat"
+            title="Classy Castle Menu"
+            subtitle="Treat yourself to our exquisite cuisine, where every dish tells a story! Explore 250+ royal delicacies."
           />
 
-          {/* Category rail */}
-          <div className="mt-14 flex flex-wrap justify-center gap-2">
-            {categories.map((c) => {
-              const isActive = active === c;
-              return (
+          {/* Search and timings banner */}
+          <div className="mt-10 flex flex-col md:flex-row items-center justify-between gap-4 glass-panel rounded-2xl p-4 md:p-6">
+            <div className="relative w-full md:w-96">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gold/60" />
+              <input
+                type="text"
+                placeholder="Search Paneer, Dosa, Thali, Mocktails..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full rounded-xl border border-gold/25 bg-onyx/70 pl-11 pr-4 py-2.5 text-sm text-ivory placeholder:text-ivory/40 focus:border-gold focus:outline-none"
+              />
+              {searchQuery && (
                 <button
-                  key={c}
-                  onClick={() => setActive(c)}
-                  className={
-                    isActive
-                      ? "rounded-full px-5 py-2.5 text-xs tracking-[0.28em] uppercase text-onyx bg-gradient-to-br from-gold-soft via-gold to-gold-deep shadow-[0_10px_30px_-8px_var(--gold)] transition"
-                      : "rounded-full px-5 py-2.5 text-xs tracking-[0.28em] uppercase text-ivory/60 border border-gold/25 hover:text-gold hover:border-gold/60 transition"
-                  }
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gold/80 hover:text-gold"
                 >
-                  {c}
+                  Clear
                 </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 text-xs text-ivory/70">
+              <div className="flex items-center gap-1.5 rounded-lg border border-gold/20 bg-onyx/50 px-3 py-1.5">
+                <Clock className="h-3.5 w-3.5 text-gold" />
+                <span>Snacks: 8 AM - 1 PM & 4 PM - 9 PM</span>
+              </div>
+              <div className="flex items-center gap-1.5 rounded-lg border border-gold/20 bg-onyx/50 px-3 py-1.5">
+                <Utensils className="h-3.5 w-3.5 text-gold" />
+                <span>Dining: 11 AM - 11:30 PM</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Category Navigation Bar - Horizontal Scroll on All Devices */}
+          {!searchQuery && (
+            <div className="mt-6 sm:mt-8 w-full overflow-x-auto no-scrollbar py-2 px-0.5">
+              <div className="flex items-center gap-2.5 min-w-max pb-1">
+                {CATEGORIES.map((c) => {
+                  const isActive = activeCategory === c;
+                  return (
+                    <button
+                      key={c}
+                      onClick={() => setActiveCategory(c)}
+                      className={
+                        isActive
+                          ? "rounded-full px-5 py-2.5 text-xs tracking-[0.14em] uppercase text-black font-bold bg-gold shadow-[0_4px_16px_rgba(232,200,122,0.45)] border border-gold shrink-0 transition-all duration-300"
+                          : "rounded-full px-5 py-2.5 text-xs tracking-[0.14em] uppercase text-ivory/90 font-semibold bg-onyx/85 backdrop-blur-md border border-gold/35 hover:text-gold hover:border-gold/70 shrink-0 transition-all duration-300"
+                      }
+                    >
+                      {c}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Search Result Count Notice */}
+          {searchQuery && (
+            <div className="mt-6 text-sm text-ivory/70 text-center">
+              Found <span className="text-gold font-semibold">{filteredDishes.length}</span> items
+              matching &quot;{searchQuery}&quot;
+            </div>
+          )}
+
+          {/* Dish Grid */}
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredDishes.map((dish, i) => {
+              const isAdded = addedItems[dish.name];
+              const dishImage = dish.img || IMAGE_MAP[activeCategory] || signatureImg;
+
+              return (
+                <motion.article
+                  key={dish.name + i}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(i * 0.03, 0.3), duration: 0.4 }}
+                  className="glass-panel card-tilt group relative overflow-hidden rounded-2xl flex flex-col justify-between"
+                >
+                  <div className="p-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="h-2 w-2 rounded-full bg-emerald-500 shrink-0"
+                            title="100% Pure Veg"
+                          />
+                          <span className="text-[10px] uppercase tracking-widest text-gold/70">
+                            {dish.category}
+                          </span>
+                        </div>
+                        <h3 className="mt-1 font-display text-xl leading-snug text-ivory">
+                          {dish.name}
+                        </h3>
+                      </div>
+                      {dish.tag && (
+                        <span className="shrink-0 flex items-center gap-1 rounded-full bg-gold/20 border border-gold/40 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-gold">
+                          <Sparkles className="h-2.5 w-2.5" />
+                          {dish.tag}
+                        </span>
+                      )}
+                    </div>
+
+                    {dish.desc && (
+                      <p className="mt-3 text-xs leading-relaxed text-ivory/60 border-l-2 border-gold/30 pl-3">
+                        {dish.desc}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-gold/15 p-4 bg-onyx/40">
+                    <div className="font-display text-xl text-gold-shine">{dish.price}</div>
+                    <button
+                      onClick={() => toggleItem(dish.name)}
+                      className={
+                        "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition " +
+                        (isAdded
+                          ? "bg-emerald-600 text-white"
+                          : "bg-gold/10 border border-gold/30 text-gold hover:bg-gold hover:text-onyx")
+                      }
+                    >
+                      {isAdded ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" /> Added
+                        </>
+                      ) : (
+                        <>
+                          <Utensils className="h-3.5 w-3.5" /> Order
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </motion.article>
               );
             })}
           </div>
 
-          {/* Dish grid */}
-          <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {menu[active].map((d, i) => (
-              <motion.article
-                key={d.name}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.08, duration: 0.6 }}
-                className="glass-panel card-tilt group relative overflow-hidden rounded-3xl"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <img
-                    src={d.img}
-                    alt={d.name}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-onyx via-onyx/40 to-transparent" />
-                  {d.hot && (
-                    <div className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-gold/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-onyx">
-                      <Flame className="h-3 w-3" /> Trending
-                    </div>
-                  )}
-                  {/* Hover reveal */}
-                  <div className="absolute inset-x-4 bottom-4 translate-y-4 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                    <div className="glass-panel rounded-2xl p-3 text-xs text-ivory/80">
-                      <div className="flex flex-wrap gap-1.5">
-                        {d.ingredients.map((ing) => (
-                          <span
-                            key={ing}
-                            className="rounded-full border border-gold/30 px-2 py-0.5"
-                          >
-                            {ing}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="mt-2 flex items-center justify-between text-[10px] tracking-widest uppercase text-ivory/50">
-                        <span>{d.cal}</span>
-                        {d.chef && <span>{d.chef}</span>}
-                        <span className="text-gold">★ {d.rating}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-start justify-between gap-4 p-6">
-                  <div>
-                    <h3 className="font-display text-2xl leading-tight">{d.name}</h3>
-                    <p className="mt-2 text-sm text-ivory/60 leading-relaxed">{d.desc}</p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className="font-display text-2xl text-gold-shine">{d.price}</div>
-                    <button className="mt-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-gold text-onyx transition hover:scale-110">
-                      <Plus className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </motion.article>
-            ))}
-          </div>
+          {filteredDishes.length === 0 && (
+            <div className="mt-16 text-center py-12 glass-panel rounded-2xl">
+              <p className="text-ivory/60 text-lg">
+                No dishes found matching &quot;{searchQuery}&quot;.
+              </p>
+              <button onClick={() => setSearchQuery("")} className="btn-gold mt-4">
+                View Full Menu
+              </button>
+            </div>
+          )}
         </div>
       </main>
     </PageTransition>

@@ -1,43 +1,47 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
-import signatureImg from "@/assets/signature-dish.jpg";
+import { motion, AnimatePresence, type PanInfo } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import misalPavImg from "@/assets/misal-pav.png";
+import paneerMasalaImg from "@/assets/paneer-masala.png";
+import pizzaImg from "@/assets/pizza.png";
+import coldCoffeeImg from "@/assets/cold-coffee.png";
+import dosaIdliImg from "@/assets/dosa-idli.png";
 
 const menuItems = [
   {
     id: "act-01",
-    title: "Cheese Volcano Pizza",
+    title: "Artisan Cheese Corn Pizza",
     category: "Signature Dish",
-    desc: "San Marzano tomatoes, three-cheese lava, cold-pressed basil oil.",
-    img: signatureImg,
+    desc: "Molten mozzarella lava, sweet corn kernels, cold-pressed basil & oregano oil.",
+    img: pizzaImg,
   },
   {
     id: "act-02",
-    title: "Awadhi Paneer Tikka",
+    title: "Royal Paneer Butter Masala",
     category: "Clay Oven",
-    desc: "Overnight marinated paneer smoked with clove and cardamom.",
-    img: "/video/unnamed (12).webp",
+    desc: "Fresh cottage cheese cubes simmered in rich cashew tomato gravy with tandoori naan.",
+    img: paneerMasalaImg,
   },
   {
     id: "act-03",
-    title: "Royal Kebab Platter",
-    category: "Appetizers",
-    desc: "An assortment of our finest vegetarian kebabs with mint chutney.",
-    img: "/video/unnamed (19).webp",
+    title: "Special Maharashtrian Misal Pav",
+    category: "Regional Favorite",
+    desc: "Spicy moth bean gravy served with crunch farsan, lemon wedge & soft buttered pav.",
+    img: misalPavImg,
   },
   {
     id: "act-04",
-    title: "Kashmiri Saffron Latte",
-    category: "Artisan Brew",
-    desc: "Single-origin beans infused with pure Kashmiri saffron.",
-    img: "/video/unnamed (20).webp",
+    title: "Ghee Podi Masala Dosa",
+    category: "South Indian Special",
+    desc: "Crispy rice crepe roasted in pure cow ghee and aromatic podi spice mix.",
+    img: dosaIdliImg,
   },
   {
     id: "act-05",
-    title: "Gourmet Cheese Bhel",
-    category: "Modern Chaat",
-    desc: "A contemporary twist on classic street food with molten cheese.",
-    img: "/video/unnamed (33).webp",
+    title: "Thick Cold Coffee with Ice Cream",
+    category: "Artisan Brew",
+    desc: "Rich espresso blend topped with vanilla bean ice cream & dark chocolate drizzle.",
+    img: coldCoffeeImg,
   },
 ];
 
@@ -62,7 +66,7 @@ export function MenuShowcase() {
     setActiveIndex((prev) => (prev - 1 + menuItems.length) % menuItems.length);
   }, []);
 
-  const handleDragEnd = (e: any, { offset, velocity }: any) => {
+  const handleDragEnd = (_e: unknown, { offset }: PanInfo) => {
     const swipe = offset.x;
     if (swipe < -50) {
       handleNext();
@@ -217,15 +221,6 @@ export function MenuShowcase() {
                     <span className="text-[10px] md:text-xs uppercase tracking-widest text-white/80 font-medium">
                       {item.category}
                     </span>
-
-                    {isActive && (
-                      <motion.button
-                        whileHover={{ scale: 1.05, x: 5 }}
-                        className="flex items-center gap-1 md:gap-2 text-[10px] md:text-xs uppercase tracking-widest text-gold font-semibold"
-                      >
-                        Explore <ArrowRight className="h-3 w-3 md:h-4 md:w-4" />
-                      </motion.button>
-                    )}
                   </div>
                 </motion.div>
 

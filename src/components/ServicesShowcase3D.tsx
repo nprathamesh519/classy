@@ -1,430 +1,311 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useRef, useState, useMemo, useEffect } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import {
-  MeshTransmissionMaterial,
-  Environment,
-  useTexture,
-  Text,
-  Float,
-  Decal,
-} from "@react-three/drei";
-import * as THREE from "three";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "@tanstack/react-router";
 
+// 6 services — one per cube face. Images exactly match the service name.
 const services = [
   {
     id: "birthday",
+    face: "Front",
     title: "Birthday Celebrations",
     subtitle: "Make it unforgettable",
-    img: "/video/unnamed (12).webp",
-    desc: "From intimate family dinners to grand birthday bashes, our dedicated event spaces provide the perfect backdrop. We arrange everything from custom cakes to elegant balloon decor.",
+    img: "/video/unnamed (56).webp",
+    icon: "🎉",
+    desc: "From intimate family dinners to grand birthday bashes, our dedicated event spaces create the perfect backdrop. Custom cakes, balloon decor, and memories that last forever.",
     capacity: "Up to 50 guests",
+    cta: "/reserve",
   },
   {
     id: "dining",
+    face: "Right",
     title: "Fine Dining",
     subtitle: "Culinary excellence",
-    img: "/video/unnamed (19).webp",
+    img: "/video/unnamed (5).webp",
+    icon: "🍽️",
     desc: "Experience pure vegetarian culinary mastery in an atmosphere of refined elegance. Our signature dishes are crafted with passion and served with impeccable hospitality.",
     capacity: "Reservations required",
+    cta: "/reserve",
   },
   {
     id: "cafe",
-    title: "Premium Café",
-    subtitle: "Artisan brews & bites",
-    img: "/video/unnamed (20).webp",
-    desc: "Savor single-origin coffees, exotic teas, and freshly baked artisan desserts in a relaxed, sunlit environment perfect for catching up or unwinding.",
+    face: "Back",
+    title: "Premium Cafe",
+    subtitle: "Artisan brews and bites",
+    img: "/video/unnamed (26).webp",
+    icon: "☕",
+    desc: "Savour cold coffees, exotic faloodas, artisan desserts and freshly brewed teas in a relaxed environment perfect for catching up or unwinding after a meal.",
     capacity: "Walk-ins welcome",
-  },
-  {
-    id: "kitchen",
-    title: "Live Kitchen",
-    subtitle: "Watch the magic",
-    img: "/video/unnamed (33).webp",
-    desc: "Feel the energy of our master chefs at work. The live kitchen brings the heat, the aromas, and the spectacle of culinary creation right to your table.",
-    capacity: "Chef's table available",
+    cta: "/order",
   },
   {
     id: "catering",
+    face: "Left",
     title: "Catering Services",
     subtitle: "Castle at your venue",
-    img: "/video/unnamed (14).webp",
+    img: "/video/unnamed (29).webp",
+    icon: "🍱",
     desc: "Bring the Classy Castle experience to your own venue. Our premium outdoor catering ensures your private events are as spectacular as dining in-house.",
     capacity: "100 - 1000 guests",
+    cta: "/contact",
   },
   {
     id: "corporate",
+    face: "Top",
     title: "Corporate Events",
     subtitle: "Elevate your meetings",
-    img: "/video/unnamed (9).webp",
-    desc: "Host impressive corporate events, from board meetings to large seminars. We provide the perfect balance of professional amenities and luxury hospitality.",
+    img: "/video/unnamed (34).webp",
+    icon: "🏢",
+    desc: "Host impressive corporate events, board meetings to large seminars. We provide the perfect balance of professional amenities and luxury hospitality.",
     capacity: "Up to 200 guests",
+    cta: "/contact",
+  },
+  {
+    id: "private",
+    face: "Bottom",
+    title: "Private Parties",
+    subtitle: "Your space, your rules",
+    img: "/video/unnamed (8).webp",
+    icon: "🎊",
+    desc: "Book the entire restaurant for an exclusive private event. Whether it is an anniversary, a reunion or a social gathering, we handle everything end to end.",
+    capacity: "Up to 150 guests",
+    cta: "/reserve",
   },
 ];
 
-// Reusable component to render text on a specific face of the cube
-function FaceText({
-  text,
-  position,
-  rotation,
-}: {
-  text: string;
-  position: [number, number, number];
-  rotation: [number, number, number];
-}) {
-  return (
-    <Text 
-      position={position}
-      rotation={rotation}
-      fontSize={0.28} 
-      color="#ffffff" 
-      anchorX="center" 
-      anchorY="middle"
-      outlineWidth={0.015}
-      outlineColor="#000000"
-      maxWidth={2}
-      textAlign="center"
-    >
-      {text}
-    </Text>
-  );
-}
-
-function MemoryCube({ activeIndex, setActiveIndex, bgRef }: any) {
-  const mesh = useRef<THREE.Mesh>(null);
-  const group = useRef<THREE.Group>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [targetRotation, setTargetRotation] = useState<THREE.Euler>(new THREE.Euler(0, 0, 0));
-  
-  // Track dominant face to avoid unnecessary DOM updates
-  const currentFace = useRef<number>(4);
-
-  // Load textures for all 6 faces
-  const textures = useTexture(services.map((s) => s.img));
-
-  // Determine which face is active and rotate to it when a UI button is clicked
-  useEffect(() => {
-    if (activeIndex !== null) {
-      // Map index to rotation to face that side
-      const rotations = [
-        [0, 0, 0], // front (0)
-        [0, -Math.PI / 2, 0], // right (1)
-        [0, Math.PI, 0], // back (2)
-        [0, Math.PI / 2, 0], // left (3)
-        [Math.PI / 2, 0, 0], // top (4)
-        [-Math.PI / 2, 0, 0], // bottom (5)
-      ];
-      const r = rotations[activeIndex];
-      setTargetRotation(new THREE.Euler(r[0], r[1], r[2]));
-    }
-  }, [activeIndex]);
-
-  // Handle Dragging
-  const previousMouse = useRef({ x: 0, y: 0 });
-  const rotationVelocity = useRef({ x: 0, y: 0.002 }); // Auto rotation speed
-  
-  const handlePointerDown = (e: any) => {
-    e.stopPropagation();
-    setIsDragging(true);
-    previousMouse.current = { x: e.clientX, y: e.clientY };
-  };
-
-  const handlePointerUp = () => {
-    setIsDragging(false);
-  };
-
-  const handlePointerMove = (e: any) => {
-    if (isDragging && group.current) {
-      const deltaX = e.clientX - previousMouse.current.x;
-      const deltaY = e.clientY - previousMouse.current.y;
-      
-      // Update target rotation manually based on drag
-      const newX = targetRotation.x + deltaY * 0.01;
-      const newY = targetRotation.y + deltaX * 0.01;
-      
-      setTargetRotation(new THREE.Euler(newX, newY, 0));
-      
-      // Set velocity so it continues spinning or remembers drag direction
-      rotationVelocity.current.y = deltaX * 0.0005;
-      
-      // If we drag, cancel active UI index to let the user freely explore
-      if (activeIndex !== null) {
-        setActiveIndex(null);
-      }
-      
-      previousMouse.current = { x: e.clientX, y: e.clientY };
-    }
-  };
-
-  useFrame((state, delta) => {
-    if (group.current) {
-      // Auto rotate if not active and not dragging
-      if (activeIndex === null && !isDragging) {
-         // Keep auto-spinning based on velocity
-         const newY = targetRotation.y + rotationVelocity.current.y * (delta * 60);
-         setTargetRotation(new THREE.Euler(targetRotation.x, newY, 0));
-         
-         // Slowly return velocity to a default slow spin if it was dragged fast
-         rotationVelocity.current.y = THREE.MathUtils.lerp(rotationVelocity.current.y, 0.003, 0.02);
-      }
-      
-      // Smoothly interpolate to target rotation
-      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, targetRotation.x, 0.1);
-      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, targetRotation.y, 0.1);
-      
-      // Dynamic positioning to avoid text overlap
-      const targetZ = activeIndex !== null ? 2.5 : 0;
-      // When inactive (text is at top), move cube down. When active (text at bottom), move cube up.
-      const targetY = activeIndex !== null ? 0.8 : -1.5;
-      
-      group.current.position.z = THREE.MathUtils.lerp(group.current.position.z, targetZ, 0.1);
-      group.current.position.y = THREE.MathUtils.lerp(group.current.position.y, targetY, 0.1);
-      
-      // Calculate which face is currently pointing towards the camera (Z axis)
-      const faces = [
-        { index: 0, normal: new THREE.Vector3(1, 0, 0) },
-        { index: 1, normal: new THREE.Vector3(-1, 0, 0) },
-        { index: 2, normal: new THREE.Vector3(0, 1, 0) },
-        { index: 3, normal: new THREE.Vector3(0, -1, 0) },
-        { index: 4, normal: new THREE.Vector3(0, 0, 1) },
-        { index: 5, normal: new THREE.Vector3(0, 0, -1) },
-      ];
-      
-      let maxZ = -Infinity;
-      let dominantIndex = 4;
-      for (const face of faces) {
-        const worldNormal = face.normal.clone().applyEuler(group.current.rotation);
-        if (worldNormal.z > maxZ) {
-          maxZ = worldNormal.z;
-          dominantIndex = face.index;
-        }
-      }
-      
-      // Update DOM background directly if it changed
-      if (dominantIndex !== currentFace.current) {
-        currentFace.current = dominantIndex;
-        if (bgRef.current && activeIndex === null) { // Only auto-update if not zoomed into a specific service
-           bgRef.current.style.backgroundImage = `url('${services[dominantIndex].img}')`;
-        }
-      }
-    }
-  });
-
-  return (
-    <group
-      ref={group}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerUp}
-      onPointerMove={handlePointerMove}
-    >
-      <mesh
-        ref={mesh}
-        castShadow
-        receiveShadow
-        onDoubleClick={(e) => {
-          e.stopPropagation();
-          // Detect which face was clicked (simplified to just open the first one for now, or detect normal)
-          // In a full implementation, you'd calculate face index based on intersection face normal.
-          // For now, if double clicked, just open index 0 if null, or close if open.
-          if (activeIndex === null) setActiveIndex(0);
-          else setActiveIndex(null);
-        }}
-      >
-        <boxGeometry args={[2.2, 2.2, 2.2]} />
-        
-        {/* Map materials array to the 6 faces */}
-        {textures.map((texture, idx) => (
-          <meshPhysicalMaterial 
-            key={idx} 
-            attach={`material-${idx}`}
-            map={texture} 
-            toneMapped={false}
-            roughness={0.1}
-            metalness={0.1}
-            clearcoat={0.5}
-            clearcoatRoughness={0.1}
-            emissiveMap={texture}
-            emissive="white"
-            emissiveIntensity={0.5}
-          />
-        ))}
-      </mesh>
-      
-      {/* 3D Text Overlays for each face */}
-      {/* Note: Box geometry faces: 0:right, 1:left, 2:top, 3:bottom, 4:front, 5:back */}
-      {/* Position is half of box width: 2.2 / 2 = 1.1 + a tiny offset to avoid z-fighting */}
-      <FaceText text={services[0].title} position={[1.11, 0, 0]} rotation={[0, Math.PI / 2, 0]} /> {/* Right */}
-      <FaceText text={services[1].title} position={[-1.11, 0, 0]} rotation={[0, -Math.PI / 2, 0]} /> {/* Left */}
-      <FaceText text={services[2].title} position={[0, 1.11, 0]} rotation={[-Math.PI / 2, 0, 0]} /> {/* Top */}
-      <FaceText text={services[3].title} position={[0, -1.11, 0]} rotation={[Math.PI / 2, 0, 0]} /> {/* Bottom */}
-      <FaceText text={services[4].title} position={[0, 0, 1.11]} rotation={[0, 0, 0]} /> {/* Front */}
-      <FaceText text={services[5].title} position={[0, 0, -1.11]} rotation={[0, Math.PI, 0]} /> {/* Back */}
-      <pointLight
-        color="#E8C87A"
-        distance={8}
-        intensity={activeIndex !== null ? 2 : 1}
-        position={[0, 0, 0]}
-      />
-    </group>
-  );
-}
-
-function Scene({ activeIndex, setActiveIndex, bgRef }: any) {
-  return (
-    <>
-      <Environment preset="city" />
-      <ambientLight intensity={2} />
-      <directionalLight position={[5, 5, 5]} intensity={2} />
-      <directionalLight position={[0, 0, 8]} intensity={1.5} castShadow />
-      <pointLight position={[-10, -10, -10]} intensity={0.5} color="#C89B3C" />
-
-      {/* Floating particles */}
-      {Array.from({ length: 30 }).map((_, i) => (
-        <Float key={i} speed={2} rotationIntensity={2} floatIntensity={2}>
-          <mesh
-            position={[
-              (Math.random() - 0.5) * 20,
-              (Math.random() - 0.5) * 10,
-              (Math.random() - 0.5) * 10 - 5,
-            ]}
-          >
-            <sphereGeometry args={[0.05, 8, 8]} />
-            <meshStandardMaterial
-              color="#E8C87A"
-              emissive="#C89B3C"
-              emissiveIntensity={2}
-              toneMapped={false}
-            />
-          </mesh>
-        </Float>
-      ))}
-
-      <Float speed={1} rotationIntensity={0.2} floatIntensity={0.5}>
-         <MemoryCube activeIndex={activeIndex} setActiveIndex={setActiveIndex} bgRef={bgRef} />
-      </Float>
-    </>
-  );
-}
-
 export function ServicesShowcase3D() {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const activeService = activeIndex !== null ? services[activeIndex] : null;
-  const bgRef = useRef<HTMLDivElement>(null);
-  
-  // If active service changes via UI, force background update
+  const [rotY, setRotY] = useState(0);
+  const [rotX, setRotX] = useState(-15);
+  const [dragging, setDragging] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Auto-rotate when not dragging
   useEffect(() => {
-    if (activeService && bgRef.current) {
-      bgRef.current.style.backgroundImage = `url('${activeService.img}')`;
-    }
-  }, [activeService]);
+    if (dragging) return;
+    const id = setInterval(() => setRotY((r) => r + 0.3), 40);
+    return () => clearInterval(id);
+  }, [dragging]);
+
+  // Detect front face from rotY
+  useEffect(() => {
+    const norm = ((rotY % 360) + 360) % 360;
+    let face = 0;
+    if (norm >= 315 || norm < 45) face = 0;
+    else if (norm >= 45 && norm < 135) face = 3;
+    else if (norm >= 135 && norm < 225) face = 2;
+    else if (norm >= 225 && norm < 315) face = 1;
+    setActiveIndex(face);
+  }, [rotY]);
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    setDragging(true);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startRotY = rotY;
+    const startRotX = rotX;
+    const onMove = (ev: PointerEvent) => {
+      setRotY(startRotY + (ev.clientX - startX) * 0.45);
+      setRotX(Math.max(-60, Math.min(30, startRotX - (ev.clientY - startY) * 0.3)));
+    };
+    const onUp = () => {
+      setDragging(false);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+
+  const rotateTo = (index: number) => {
+    const faceRotY = [0, -90, 180, 90, 0, 0];
+    const faceRotX = [0, 0, 0, 0, -90, 90];
+    setRotY(faceRotY[index]);
+    setRotX(faceRotX[index]);
+    setActiveIndex(index);
+  };
+
+  const size = 260;
+  const half = size / 2;
+  const transforms = [
+    `rotateY(0deg) translateZ(${half}px)`,
+    `rotateY(90deg) translateZ(${half}px)`,
+    `rotateY(180deg) translateZ(${half}px)`,
+    `rotateY(-90deg) translateZ(${half}px)`,
+    `rotateX(90deg) translateZ(${half}px)`,
+    `rotateX(-90deg) translateZ(${half}px)`,
+  ];
+
+  const activeService = services[activeIndex];
 
   return (
-    <section 
-      ref={bgRef}
-      className="relative w-full h-screen min-h-[800px] overflow-hidden bg-cover bg-center transition-all duration-700"
-      style={{
-        backgroundImage: "url('/video/unnamed (19).webp')" // Default initial
-      }}
-    >
-      {/* Dark frosted glass overlay: clearer so background image is visible, but dark enough to pop the cube */}
-      <div className="absolute inset-0 z-0 bg-black/50 backdrop-blur-sm pointer-events-none" />
-      
-      {/* 3D Canvas */}
-      <div className="absolute inset-0 cursor-grab active:cursor-grabbing z-10">
-        <Canvas camera={{ position: [0, 0, 12], fov: 45 }} shadows>
-          <fog attach="fog" args={["#0d0b0a", 5, 20]} />
-          <React.Suspense fallback={null}>
-            <Scene activeIndex={activeIndex} setActiveIndex={setActiveIndex} bgRef={bgRef} />
-          </React.Suspense>
-        </Canvas>
-      </div>
+    <section className="relative w-full overflow-hidden bg-onyx py-20">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(200,155,60,0.08)_0%,transparent_70%)] pointer-events-none" />
 
-      {/* UI Overlay */}
-      <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-8 md:p-16 z-20">
-        {/* Header */}
+      <div className="mx-auto max-w-7xl px-6">
+        {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center space-y-6 pt-10"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-16"
         >
-          <h2 className="text-4xl md:text-5xl font-light text-white tracking-wide">
-            Curated <span className="text-[#E8C87A] italic">Experiences</span>
+          <div className="eyebrow mb-4">Our Services</div>
+          <h2 className="font-display text-4xl md:text-6xl text-ivory">
+            Curated <span className="italic text-gold-shine">Experiences</span>
           </h2>
-          
-          <div className="max-w-2xl mx-auto space-y-3 px-4">
-            <h3 className="text-xl md:text-2xl text-white font-medium tracking-wide">
-              Celebrate Every Moment in Style
-            </h3>
-            <p className="text-gray-200 text-sm md:text-base font-light leading-relaxed">
-              From unforgettable birthdays and elegant private parties to premium catering and corporate gatherings, let Classy Castle turn every occasion into a celebration worth remembering.
-            </p>
-          </div>
-          
-          <p className="text-[#E8C87A] text-xs md:text-sm tracking-[0.2em] uppercase pt-2">
-            Drag to rotate • Double tap to explore
+          <p className="mt-4 text-ivory/50 max-w-xl mx-auto text-sm">
+            Drag to spin the cube and explore each service
           </p>
         </motion.div>
 
-        {/* Active Item Details */}
-        <AnimatePresence>
-          {activeService && (
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -50 }}
-              className="absolute left-8 md:left-16 bottom-16 md:bottom-32 max-w-md pointer-events-auto"
+        <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
+          {/* Cube */}
+          <div className="flex-shrink-0 flex flex-col items-center gap-8">
+            <div
+              ref={containerRef}
+              className="touch-none select-none cursor-grab active:cursor-grabbing"
+              style={{ perspective: "1400px" }}
+              onPointerDown={handlePointerDown}
             >
-              <div className="glass-panel p-8 rounded-3xl border border-gold/20 shadow-2xl backdrop-blur-xl bg-black/40">
-                <div className="text-gold text-xs tracking-widest uppercase mb-2">
-                  {activeService.subtitle}
-                </div>
-                <h3 className="font-display text-3xl md:text-4xl text-white mb-4">
-                  {activeService.title}
-                </h3>
-                <p className="text-white/70 leading-relaxed mb-6 text-sm">{activeService.desc}</p>
-                <div className="flex items-center justify-between">
-                  <div className="text-white/50 text-xs uppercase tracking-wider">
-                    {activeService.capacity}
-                  </div>
-                  <button className="px-6 py-3 bg-gold text-black rounded-full text-xs uppercase tracking-widest font-semibold hover:bg-white transition-colors">
-                    Book Now
+              <div
+                className="relative"
+                style={{
+                  width: size,
+                  height: size,
+                  transformStyle: "preserve-3d",
+                  transform: `rotateX(${rotX}deg) rotateY(${rotY}deg)`,
+                  transition: dragging ? "none" : "transform 0.5s ease-out",
+                }}
+              >
+                {services.map((service, i) => (
+                  <button
+                    key={service.id}
+                    onClick={() => !dragging && rotateTo(i)}
+                    className="absolute inset-0 overflow-hidden rounded-2xl border border-gold/30 shadow-[0_0_60px_-10px_rgba(200,155,60,0.5)]"
+                    style={{ transform: transforms[i], backfaceVisibility: "hidden" }}
+                  >
+                    <img
+                      src={service.img}
+                      alt={service.title}
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                    <div className="absolute bottom-0 left-0 right-0 p-3 text-left">
+                      <div className="text-[8px] tracking-[0.3em] uppercase text-gold/80 mb-0.5">
+                        {service.icon} {service.face}
+                      </div>
+                      <div className="font-display text-sm text-white leading-tight">
+                        {service.title}
+                      </div>
+                    </div>
                   </button>
-                </div>
+                ))}
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
 
-        {/* Back Button */}
-        <AnimatePresence>
-          {activeIndex !== null && (
-            <motion.button
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              onClick={() => setActiveIndex(null)}
-              className="absolute top-8 right-8 md:top-16 md:right-16 h-12 w-12 rounded-full border border-gold/40 flex items-center justify-center text-gold hover:bg-gold hover:text-black transition-colors pointer-events-auto backdrop-blur-md bg-black/20"
-            >
-              ✕
-            </motion.button>
-          )}
-        </AnimatePresence>
+            <p className="text-[10px] tracking-[0.4em] uppercase text-ivory/30">
+              Drag the cube · Tap to zoom
+            </p>
 
-        {/* Navigation Dots (only when no active item) */}
-        <motion.div
-          animate={{ opacity: activeIndex === null ? 1 : 0 }}
-          className="w-full flex justify-center gap-3 pb-8 pointer-events-auto"
-        >
-          {services.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => setActiveIndex(idx)}
-              className={`h-2 rounded-full transition-all duration-500 ${activeIndex === idx ? "w-8 bg-gold" : "w-2 bg-gold/30 hover:bg-gold/60"}`}
-            />
-          ))}
-        </motion.div>
+            <div className="flex items-center gap-2">
+              {services.map((s, idx) => (
+                <button
+                  key={s.id}
+                  onClick={() => rotateTo(idx)}
+                  title={s.title}
+                  className={`h-2 rounded-full transition-all duration-500 ${
+                    activeIndex === idx ? "w-8 bg-gold" : "w-2 bg-gold/25 hover:bg-gold/50"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Active Service Detail Card */}
+          <div className="flex-1 w-full max-w-lg">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeService.id}
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -30 }}
+                transition={{ duration: 0.4 }}
+                className="glass-panel rounded-3xl overflow-hidden border border-gold/20"
+              >
+                <div className="relative h-52 overflow-hidden">
+                  <img
+                    src={activeService.img}
+                    alt={activeService.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <div className="absolute bottom-4 left-5">
+                    <span className="text-3xl">{activeService.icon}</span>
+                  </div>
+                  <div className="absolute bottom-4 left-16">
+                    <div className="text-gold text-[10px] tracking-widest uppercase mb-1">
+                      {activeService.subtitle}
+                    </div>
+                    <h3 className="font-display text-2xl md:text-3xl text-white">
+                      {activeService.title}
+                    </h3>
+                  </div>
+                </div>
+
+                <div className="p-8">
+                  <p className="text-ivory/70 leading-relaxed text-sm mb-6">
+                    {activeService.desc}
+                  </p>
+                  <div className="flex items-center justify-between border-t border-gold/10 pt-5">
+                    <div className="flex items-center gap-2 text-ivory/40 text-xs uppercase tracking-wider">
+                      <span>👥</span>
+                      <span>{activeService.capacity}</span>
+                    </div>
+                    <Link
+                      to={activeService.cta}
+                      className="px-6 py-2.5 bg-gold text-black rounded-full text-xs uppercase tracking-widest font-semibold hover:bg-white transition-colors"
+                    >
+                      Book Now
+                    </Link>
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Mini service thumbnails */}
+            <div className="mt-6 grid grid-cols-3 gap-3">
+              {services.map((s, idx) => (
+                <button
+                  key={s.id}
+                  onClick={() => rotateTo(idx)}
+                  title={s.title}
+                  className={`relative overflow-hidden rounded-xl border transition-all duration-300 aspect-video ${
+                    activeIndex === idx
+                      ? "border-gold shadow-[0_0_20px_-5px_rgba(200,155,60,0.6)]"
+                      : "border-gold/15 hover:border-gold/40"
+                  }`}
+                >
+                  <img
+                    src={s.img}
+                    alt={s.title}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 to-transparent" />
+                  <div className="absolute inset-0 flex flex-col justify-end p-1.5">
+                    <div className="text-[7px] text-white leading-tight font-medium truncate">
+                      {s.icon} {s.title}
+                    </div>
+                  </div>
+                  {activeIndex === idx && (
+                    <div className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-gold" />
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

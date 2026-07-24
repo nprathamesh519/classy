@@ -20,11 +20,13 @@ import { Route as ExperienceRouteImport } from './routes/experience'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as MenuRouteImport } from './routes/menu'
 import { Route as MomentsRouteImport } from './routes/moments'
+import { Route as OrderRouteImport } from './routes/order'
 import { Route as ReserveRouteImport } from './routes/reserve'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TimelineRouteImport } from './routes/timeline'
+import { Route as OrderTrackingOrderIdRouteImport } from './routes/order-tracking.$orderId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -81,6 +83,11 @@ const MomentsRoute = MomentsRouteImport.update({
   path: '/moments',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrderRoute = OrderRouteImport.update({
+  id: '/order',
+  path: '/order',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReserveRoute = ReserveRouteImport.update({
   id: '/reserve',
   path: '/reserve',
@@ -106,6 +113,11 @@ const TimelineRoute = TimelineRouteImport.update({
   path: '/timeline',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrderTrackingOrderIdRoute = OrderTrackingOrderIdRouteImport.update({
+  id: '/order-tracking/$orderId',
+  path: '/order-tracking/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -119,11 +131,13 @@ export interface FileRoutesByFullPath {
   '/gallery': typeof GalleryRoute
   '/menu': typeof MenuRoute
   '/moments': typeof MomentsRoute
+  '/order': typeof OrderRoute
   '/reserve': typeof ReserveRoute
   '/reviews': typeof ReviewsRoute
   '/rewards': typeof RewardsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/timeline': typeof TimelineRoute
+  '/order-tracking/$orderId': typeof OrderTrackingOrderIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -137,11 +151,13 @@ export interface FileRoutesByTo {
   '/gallery': typeof GalleryRoute
   '/menu': typeof MenuRoute
   '/moments': typeof MomentsRoute
+  '/order': typeof OrderRoute
   '/reserve': typeof ReserveRoute
   '/reviews': typeof ReviewsRoute
   '/rewards': typeof RewardsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/timeline': typeof TimelineRoute
+  '/order-tracking/$orderId': typeof OrderTrackingOrderIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -156,11 +172,13 @@ export interface FileRoutesById {
   '/gallery': typeof GalleryRoute
   '/menu': typeof MenuRoute
   '/moments': typeof MomentsRoute
+  '/order': typeof OrderRoute
   '/reserve': typeof ReserveRoute
   '/reviews': typeof ReviewsRoute
   '/rewards': typeof RewardsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/timeline': typeof TimelineRoute
+  '/order-tracking/$orderId': typeof OrderTrackingOrderIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -176,11 +194,13 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/menu'
     | '/moments'
+    | '/order'
     | '/reserve'
     | '/reviews'
     | '/rewards'
     | '/sitemap.xml'
     | '/timeline'
+    | '/order-tracking/$orderId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -194,11 +214,13 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/menu'
     | '/moments'
+    | '/order'
     | '/reserve'
     | '/reviews'
     | '/rewards'
     | '/sitemap.xml'
     | '/timeline'
+    | '/order-tracking/$orderId'
   id:
     | '__root__'
     | '/'
@@ -212,11 +234,13 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/menu'
     | '/moments'
+    | '/order'
     | '/reserve'
     | '/reviews'
     | '/rewards'
     | '/sitemap.xml'
     | '/timeline'
+    | '/order-tracking/$orderId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -231,11 +255,13 @@ export interface RootRouteChildren {
   GalleryRoute: typeof GalleryRoute
   MenuRoute: typeof MenuRoute
   MomentsRoute: typeof MomentsRoute
+  OrderRoute: typeof OrderRoute
   ReserveRoute: typeof ReserveRoute
   ReviewsRoute: typeof ReviewsRoute
   RewardsRoute: typeof RewardsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TimelineRoute: typeof TimelineRoute
+  OrderTrackingOrderIdRoute: typeof OrderTrackingOrderIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -317,6 +343,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MomentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/order': {
+      id: '/order'
+      path: '/order'
+      fullPath: '/order'
+      preLoaderRoute: typeof OrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reserve': {
       id: '/reserve'
       path: '/reserve'
@@ -352,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TimelineRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/order-tracking/$orderId': {
+      id: '/order-tracking/$orderId'
+      path: '/order-tracking/$orderId'
+      fullPath: '/order-tracking/$orderId'
+      preLoaderRoute: typeof OrderTrackingOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -367,11 +407,13 @@ const rootRouteChildren: RootRouteChildren = {
   GalleryRoute: GalleryRoute,
   MenuRoute: MenuRoute,
   MomentsRoute: MomentsRoute,
+  OrderRoute: OrderRoute,
   ReserveRoute: ReserveRoute,
   ReviewsRoute: ReviewsRoute,
   RewardsRoute: RewardsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TimelineRoute: TimelineRoute,
+  OrderTrackingOrderIdRoute: OrderTrackingOrderIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

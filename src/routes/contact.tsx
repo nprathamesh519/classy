@@ -28,9 +28,24 @@ const channels = [
     value: "Chat with us",
     href: "https://wa.me/917377877873",
   },
-  { icon: Instagram, label: "Instagram", value: "@classycastle_resto", href: "https://www.instagram.com/classycastle_resto?igsh=dm9kMjA3MXRueG12" },
-  { icon: Facebook, label: "Facebook", value: "Classy Castle", href: "https://www.facebook.com/61573145806597/" },
-  { icon: MapPin, label: "Google Maps", value: "Get directions", href: "https://maps.app.goo.gl/ziREU4pP7fGwd3A37?g_st=aw" },
+  {
+    icon: Instagram,
+    label: "Instagram",
+    value: "@classycastle_resto",
+    href: "https://www.instagram.com/classycastle_resto?igsh=dm9kMjA3MXRueG12",
+  },
+  {
+    icon: Facebook,
+    label: "Facebook",
+    value: "Classy Castle",
+    href: "https://www.facebook.com/61573145806597/",
+  },
+  {
+    icon: MapPin,
+    label: "Google Maps",
+    value: "Get directions",
+    href: "https://maps.app.goo.gl/ziREU4pP7fGwd3A37?g_st=aw",
+  },
 ];
 
 function ContactPage() {

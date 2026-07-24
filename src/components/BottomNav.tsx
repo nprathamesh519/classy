@@ -18,14 +18,15 @@ import {
   History,
   Bot,
   X,
+  ShoppingBag,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
 const primary = [
   { to: "/", label: "Home", icon: Home },
+  { to: "/order", label: "Order", icon: ShoppingBag },
   { to: "/menu", label: "Menu", icon: UtensilsCrossed },
   { to: "/experience", label: "Explore", icon: Sparkles },
-  { to: "/gallery", label: "Gallery", icon: Images },
   { to: "/reserve", label: "Reserve", icon: Calendar },
   { to: "/contact", label: "Visit", icon: MapPin },
 ] as const;
@@ -115,6 +116,7 @@ export function BottomNav() {
             </Link>
           ))}
           <button
+            suppressHydrationWarning
             onClick={() => setOpen((v) => !v)}
             className="rounded-full px-3 py-2 text-ivory/70 hover:text-gold transition-colors"
             aria-label="More"

@@ -64,10 +64,10 @@ function HomePage() {
               loop
               playsInline
               preload="auto"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover filter brightness-[1.08] contrast-[1.12] saturate-[1.2] translate-z-0"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-background" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_10%,rgba(0,0,0,0.55)_90%)]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/85" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,rgba(0,0,0,0.6)_100%)]" />
           </motion.div>
           <ParticleField count={50} />
 
@@ -107,8 +107,11 @@ function HomePage() {
               transition={{ delay: 1.3, duration: 0.8 }}
               className="mt-10 flex flex-wrap items-center justify-center gap-4"
             >
-              <Link to="/reserve" className="btn-gold">
-                Reserve Table <ChevronRight className="h-4 w-4" />
+              <Link to="/order" className="btn-gold">
+                Order Food Online <ChevronRight className="h-4 w-4" />
+              </Link>
+              <Link to="/reserve" className="btn-ghost-gold">
+                Reserve Table
               </Link>
               <Link to="/menu" className="btn-ghost-gold">
                 Explore Menu
